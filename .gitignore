@@ -1,0 +1,14 @@
+# Derleme ciktilari
+*.exe
+*.out
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# IDE / editor dosyalari
+.vscode/
+.vs/
+*.user
+*.suo
+*.log
