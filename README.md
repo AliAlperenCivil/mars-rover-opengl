@@ -66,12 +66,3 @@ gcc mars_rover.c -o mars_rover -Wall -Wextra -lglut -lGL -lGLU -lm
 | `H` | Ekran üstü HUD rehberini göster / gizle |
 | `R` | Sahneyi başlangıç konumuna sıfırla |
 | `ESC` | Çıkış |
-
----
-
-## 2 Dakikalık Canlı Sunum Akışı
-
-1. **0:00 – 0:25 (Genel Sahne & Sürüş):** Uygulamayı aç, fareyle rover etrafında dönerek 3B geometrileri (küp, silindir, küre, koni, çizgi) ve arka plandaki Mars üssünü/kraterleri göster. `W/A/S/D` ile aracı sürerek 6 tekerleğin dönüşünü ve direksiyon açısını göster.
-2. **0:25 – 0:55 (Bağımsız Parça Animasyonları):** `J/L`, `I/K`, `U/O` ile robotik kolu, `Q/E` ile kamera başlığını, `P` ile güneş panellerini, `T` ile radarı ve `F` ile lazer tarama çizgisini tek tek hareket ettir (veya `Space` ile hepsini aynı anda çalıştır).
-3. **0:55 – 1:25 (Çoklu Işık & Atmosfer):** `N` ile **Gece Modu**'na geç; rover'ı `A/D` ile çevirerek zeminde dönen Spot Farı (`GL_LIGHT1`) ve üs kulesindeki yanıp sönen camgöbeği Feneri (`GL_LIGHT2`) göster. `1`, `2`, `3` tuşlarıyla her ışığı tek tek kapatıp aç.
-4. **1:25 – 2:00 (Kamera & Kod İncelemesi):** `C` ile Takip/Genel Bakış kameralarını, `H` ile temiz ekranı göster. Ardından `mars_rover.c` içinde **Bölüm 4** (`setupLightingAndAtmosphere`) ve **Bölüm 6** (`drawRover` hiyerarşik `glPushMatrix`/`glPopMatrix` ağacı) kısımlarını hocaya kısaca gezdir.
