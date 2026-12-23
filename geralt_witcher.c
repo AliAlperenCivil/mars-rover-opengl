@@ -736,11 +736,11 @@ static void drawHUD(void) {
     glColor3f(0.96f, 0.80f, 0.34f);
     drawText(22, (float)gWinH - 32, GLUT_BITMAP_HELVETICA_18, "WITCHER 3: GERALT & KAER MORHEN (C/OpenGL)");
     glColor3f(0.90f, 0.92f, 0.96f);
-    sprintf(b1, "Pos:(%.1f,%.1f)  Sword:%s  Quen:%s  Igni:%s  Cam:%s",
-            g.x, g.z, sw, g.quenActive ? "ON" : "OFF", g.igniTimer > 0.01f ? "CAST" : "OFF", cm);
-    sprintf(b2, "Lights [1]Moon:%s [2]Fire:%s [3]Sign:%s  [N]Sky:%s  [Space]Demo:%s",
-            g.lightMoonOn ? "ON" : "OFF", g.lightFireOn ? "ON" : "OFF",
-            g.lightSignOn ? "ON" : "OFF", g.duskMode ? "DUSK" : "NIGHT", g.demoMode ? "ON" : "OFF");
+    snprintf(b1, sizeof(b1), "Pos:(%.1f,%.1f)  Sword:%s  Quen:%s  Igni:%s  Cam:%s",
+             g.x, g.z, sw, g.quenActive ? "ON" : "OFF", g.igniTimer > 0.01f ? "CAST" : "OFF", cm);
+    snprintf(b2, sizeof(b2), "Lights [1]Moon:%s [2]Fire:%s [3]Sign:%s  [N]Sky:%s  [Space]Demo:%s",
+             g.lightMoonOn ? "ON" : "OFF", g.lightFireOn ? "ON" : "OFF",
+             g.lightSignOn ? "ON" : "OFF", g.duskMode ? "DUSK" : "NIGHT", g.demoMode ? "ON" : "OFF");
     drawText(22, (float)gWinH - 56, GLUT_BITMAP_9_BY_15, b1);
     drawText(22, (float)gWinH - 76, GLUT_BITMAP_9_BY_15, b2);
 
@@ -866,16 +866,16 @@ static void keyDown(unsigned char key, int x, int y) {
                 g.dummyWobble = 1.0f;
             break;
         case 'g': g.igniTimer = 0.65f; break;
-        case 'v': g.quenActive = !g.quenActive; break;
-        case 'p': g.combatStance = !g.combatStance; break;
-        case 't': g.medallionAlert = !g.medallionAlert; break;
-        case '1': g.lightMoonOn = !g.lightMoonOn; break;
-        case '2': g.lightFireOn = !g.lightFireOn; break;
-        case '3': g.lightSignOn = !g.lightSignOn; break;
-        case 'n': g.duskMode = !g.duskMode; break;
+        case 'v': g.quenActive ^= 1; break;
+        case 'p': g.combatStance ^= 1; break;
+        case 't': g.medallionAlert ^= 1; break;
+        case '1': g.lightMoonOn ^= 1; break;
+        case '2': g.lightFireOn ^= 1; break;
+        case '3': g.lightSignOn ^= 1; break;
+        case 'n': g.duskMode ^= 1; break;
         case 'c': g.cameraMode = (g.cameraMode + 1) % 3; break;
-        case ' ': g.demoMode = !g.demoMode; break;
-        case 'h': g.showHUD = !g.showHUD; break;
+        case ' ': g.demoMode ^= 1; break;
+        case 'h': g.showHUD ^= 1; break;
         case 'r': resetState(); break;
         case '+': case '=': g.camDist = clampf(g.camDist - 0.8f, 3.0f, 18.0f); break;
         case '-': case '_': g.camDist = clampf(g.camDist + 0.8f, 3.0f, 18.0f); break;
