@@ -157,22 +157,22 @@ static void applyLight(GLenum id, const GLfloat *pos, const GLfloat *amb,
  * 3. COKLU AYDINLATMA VE ATMOSFER (3 BAGIMSIZ ISIK + GL_FOG)
  * ============================================================================ */
 static void setupLighting(void) {
-    GLfloat skyNight[4] = {0.04f,0.06f,0.12f,1}, skyDusk[4] = {0.26f,0.21f,0.28f,1};
-    GLfloat ambNight[4] = {0.10f,0.12f,0.18f,1}, ambDusk[4] = {0.22f,0.18f,0.20f,1};
+    GLfloat skyNight[4] = {0.04f,0.06f,0.12f,1}, skyDusk[4] = {0.16f,0.14f,0.23f,1};
+    GLfloat ambNight[4] = {0.16f,0.19f,0.26f,1}, ambDusk[4] = {0.24f,0.20f,0.24f,1};
     GLfloat *sky = g.duskMode ? skyDusk : skyNight;
     float yr = g.yaw * DEG2RAD, fx = sinf(yr), fz = cosf(yr);
 
     glClearColor(sky[0], sky[1], sky[2], 1.0f);
     glFogfv(GL_FOG_COLOR, sky);
-    glFogf(GL_FOG_DENSITY, g.duskMode ? 0.011f : 0.015f);
+    glFogf(GL_FOG_DENSITY, g.duskMode ? 0.010f : 0.013f);
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, g.duskMode ? ambDusk : ambNight);
 
     /* GL_LIGHT0: Dolunay (gece) / Alacakaranlik gunesi (yonlu ana isik) */
     if (g.lightMoonOn) {
         GLfloat pos[4] = {24.0f, 34.0f, 22.0f, 0.0f};
-        GLfloat amb[4] = {g.duskMode?0.18f:0.08f, g.duskMode?0.15f:0.10f, g.duskMode?0.16f:0.16f, 1};
-        GLfloat dif[4] = {g.duskMode?0.92f:0.56f, g.duskMode?0.72f:0.66f, g.duskMode?0.58f:0.88f, 1};
-        GLfloat spe[4] = {0.72f, 0.78f, 0.92f, 1.0f};
+        GLfloat amb[4] = {g.duskMode?0.20f:0.14f, g.duskMode?0.17f:0.16f, g.duskMode?0.18f:0.22f, 1};
+        GLfloat dif[4] = {g.duskMode?0.95f:0.68f, g.duskMode?0.76f:0.76f, g.duskMode?0.64f:0.95f, 1};
+        GLfloat spe[4] = {0.80f, 0.85f, 0.96f, 1.0f};
         applyLight(GL_LIGHT0, pos, amb, dif, spe);
     } else glDisable(GL_LIGHT0);
 
@@ -188,11 +188,11 @@ static void setupLighting(void) {
         glLightf(GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 0.012f);
     } else glDisable(GL_LIGHT1);
 
-    /* GL_LIGHT2: Geralt'a Bagli Dinamik Witcher Isareti / Madalyon Isigi */
+    /* GL_LIGHT2: Geralt'a Bagli Dinamik Witcher Isareti / On Dolgu Isigi */
     if (g.lightSignOn) {
-        GLfloat pos[4] = {g.x + fx * 1.15f, 1.95f, g.z + fz * 1.15f, 1.0f};
-        GLfloat amb[4] = {0.03f, 0.03f, 0.05f, 1}, dif[4] = {0.38f, 0.50f, 0.68f, 1};
-        GLfloat spe[4] = {0.50f, 0.62f, 0.80f, 1};
+        GLfloat pos[4] = {g.x + fx * 1.45f, 2.25f, g.z + fz * 1.45f, 1.0f};
+        GLfloat amb[4] = {0.06f, 0.07f, 0.09f, 1}, dif[4] = {0.48f, 0.56f, 0.72f, 1};
+        GLfloat spe[4] = {0.62f, 0.72f, 0.88f, 1};
         if (g.igniTimer > 0.01f) {
             float p = 0.75f + 0.25f * sinf(g.animTime * 28.0f);
             pos[0] = g.x + fx * 1.65f; pos[1] = 1.85f; pos[2] = g.z + fz * 1.65f;
@@ -234,9 +234,17 @@ static void drawSkyAndGround(void) {
         }
         glEnd();
     }
-    if (g.duskMode) glColor3f(0.98f, 0.66f, 0.38f);
-    else            glColor3f(0.86f, 0.90f, 0.98f);
-    drawSphere(34.0f, g.duskMode ? 20.0f : 38.0f, -54.0f, g.duskMode ? 4.4f : 3.8f, 20);
+    if (g.duskMode) {
+        glColor3f(1.00f, 0.72f, 0.42f);
+        drawSphere(42.0f, 26.0f, -78.0f, 2.5f, 20);
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glDepthMask(GL_FALSE);
+        glColor4f(1.00f, 0.56f, 0.22f, 0.22f);
+        drawSphere(42.0f, 26.0f, -78.0f, 4.3f, 18);
+        glDepthMask(GL_TRUE); glDisable(GL_BLEND);
+    } else {
+        glColor3f(0.88f, 0.92f, 1.00f);
+        drawSphere(36.0f, 38.0f, -66.0f, 3.2f, 20);
+    }
     glEnable(GL_FOG); glEnable(GL_LIGHTING);
 
     /* Ufukta Mavi Daglar (Blue Mountains) silueti */
@@ -336,19 +344,35 @@ static void drawCampfireAndProps(void) {
         glTranslatef(0.0f, 0.14f, -0.70f); drawCyl(0.11f, 0.09f, 1.40f, 8); glPopMatrix();
     }
     if (g.lightFireOn) {
-        float s1 = 0.90f + 0.16f * sinf(g.animTime * 11.0f), s2 = 0.85f + 0.20f * cosf(g.animTime * 15.0f);
-        setMatEm(0.90f, 0.25f, 0.05f, 0.1f, 6.0f, 0.85f, 0.24f, 0.04f);
-        drawEllipsoid(0.0f, 0.12f, 0.0f, 0.65f, 0.12f, 0.65f, 12);
-        setMatEm(1.0f, 0.38f, 0.06f, 0.1f, 8.0f, 0.95f, 0.34f, 0.05f);
-        drawUpCone(0.05f * sinf(g.animTime * 9.0f), 0.18f, 0.04f * cosf(g.animTime * 8.0f), 0.46f, 1.38f * s1, 10);
-        setMatEm(1.0f, 0.72f, 0.16f, 0.1f, 8.0f, 1.0f, 0.68f, 0.12f);
-        drawUpCone(-0.08f, 0.20f, 0.06f, 0.28f, 1.05f * s2, 9);
-        setMatEm(1.0f, 0.94f, 0.65f, 0.1f, 8.0f, 1.0f, 0.90f, 0.50f);
-        drawUpCone(0.04f, 0.20f, -0.04f, 0.16f, 0.68f * s1, 8);
+        float t = g.animTime;
+        float s1 = 0.88f + 0.18f * sinf(t * 11.0f), s2 = 0.84f + 0.20f * cosf(t * 15.0f);
+        float s3 = 0.86f + 0.18f * sinf(t * 13.5f + 1.4f);
+        setMatEm(0.92f, 0.26f, 0.05f, 0.1f, 6.0f, 0.88f, 0.24f, 0.04f);
+        drawEllipsoid(0.0f, 0.12f, 0.0f, 0.66f, 0.13f, 0.66f, 12);
+
+        /* Cok dilli titresen kamp atesi (ayri acili kirmizi-turuncu-sari diller) */
+        setMatEm(1.0f, 0.32f, 0.04f, 0.1f, 8.0f, 0.96f, 0.28f, 0.03f);
+        glPushMatrix(); glTranslatef( 0.20f, 0.16f,  0.12f); glRotatef( 14.0f*sinf(t*9.0f), 0,0,1); drawUpCone(0,0,0, 0.22f, 0.92f*s2, 8); glPopMatrix();
+        glPushMatrix(); glTranslatef(-0.22f, 0.16f, -0.10f); glRotatef(-16.0f*cosf(t*10.0f),1,0,1); drawUpCone(0,0,0, 0.23f, 0.98f*s3, 8); glPopMatrix();
+        glPushMatrix(); glTranslatef( 0.04f, 0.16f, -0.22f); glRotatef( 12.0f*sinf(t*12.0f),1,0,0); drawUpCone(0,0,0, 0.20f, 0.86f*s1, 8); glPopMatrix();
+
+        setMatEm(1.0f, 0.68f, 0.12f, 0.1f, 8.0f, 1.0f, 0.62f, 0.10f);
+        drawUpCone(0.04f * sinf(t * 10.0f), 0.18f, 0.04f * cosf(t * 9.0f), 0.27f, 1.28f * s1, 9);
+        drawUpCone(-0.12f, 0.18f, 0.14f, 0.19f, 0.95f * s2, 8);
+
+        setMatEm(1.0f, 0.95f, 0.58f, 0.1f, 8.0f, 1.0f, 0.92f, 0.45f);
+        drawUpCone(0.02f, 0.20f, 0.02f, 0.14f, 0.78f * s3, 8);
+
+        /* Yari saydam sicak ates halesi */
+        glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glDepthMask(GL_FALSE);
+        setMatEmA(1.0f, 0.46f, 0.08f, 0.24f, 0.1f, 8.0f, 1.0f, 0.42f, 0.06f);
+        drawUpCone(0.0f, 0.14f, 0.0f, 0.52f, 1.48f * s1, 10);
+        glDepthMask(GL_TRUE); glDisable(GL_BLEND);
+
         setMatEm(1.0f, 0.55f, 0.12f, 0.1f, 8.0f, 1.0f, 0.52f, 0.10f);
         for (i = 0; i < EMBER_COUNT; ++i) {
-            float cyc = fmodf(gEmbers[i][2] + g.animTime * 0.28f * gEmbers[i][3], 1.0f);
-            float ang = gEmbers[i][0] + g.animTime * 0.9f, rad = gEmbers[i][1] * (0.55f + cyc * 1.45f);
+            float cyc = fmodf(gEmbers[i][2] + t * 0.28f * gEmbers[i][3], 1.0f);
+            float ang = gEmbers[i][0] + t * 0.9f, rad = gEmbers[i][1] * (0.55f + cyc * 1.45f);
             drawSphere(cosf(ang) * rad, 0.35f + cyc * 4.4f, sinf(ang) * rad, 0.036f * (1.0f - 0.65f * cyc), 6);
         }
     }
@@ -391,32 +415,32 @@ static void drawCampfireAndProps(void) {
  * 5. WITCHER 3 GERALT OF RIVIA 3B MODELI (REFERANSA UYUMLU)
  * ============================================================================ */
 static void drawWitcherSword(int isSilver, int drawBlade) {
-    /* Kabza (Celik: kahverengi deri, Gumus: koyu siyah-gumus) */
-    if (isSilver) setMat(0.16f, 0.17f, 0.21f, 0.38f, 36.0f);
-    else          setMat(0.38f, 0.22f, 0.13f, 0.22f, 18.0f);
-    drawVertCyl(0.0f, -0.18f, 0.0f, 0.028f, 0.026f, 0.36f, 10);
+    /* Kabza (Celik: sicak kahverengi deri, Gumus: koyu siyah-gumus) */
+    if (isSilver) setMat(0.24f, 0.26f, 0.32f, 0.48f, 44.0f);
+    else          setMat(0.54f, 0.32f, 0.18f, 0.28f, 22.0f);
+    drawVertCyl(0.0f, -0.20f, 0.0f, 0.032f, 0.028f, 0.38f, 10);
 
-    /* Topuz + Balcak (Gumus kilicta ikonik V-sekli, Celikte duz balcak) */
-    setMat(0.68f, 0.70f, 0.74f, 0.85f, 72.0f);
-    drawSphere(0.0f, isSilver ? -0.21f : -0.20f, 0.0f, isSilver ? 0.048f : 0.040f, 10);
+    /* Topuz + Balcak (Gumus kilicta belirgin V-sekli, Celikte duz balcak) */
+    setMat(0.84f, 0.86f, 0.92f, 0.92f, 84.0f);
+    drawSphere(0.0f, isSilver ? -0.24f : -0.22f, 0.0f, isSilver ? 0.056f : 0.046f, 10);
     if (isSilver) {
-        drawBox(0.0f, -0.21f, 0.0f, 0.092f, 0.028f, 0.092f);
-        drawBoxZ( 0.09f, 0.22f, 0.0f,  28.0f, 0.20f, 0.036f, 0.044f);
-        drawBoxZ(-0.09f, 0.22f, 0.0f, -28.0f, 0.20f, 0.036f, 0.044f);
-        drawBox(0.0f, 0.18f, 0.0f, 0.08f, 0.05f, 0.05f);
+        drawBox(0.0f, -0.24f, 0.0f, 0.110f, 0.030f, 0.110f);
+        drawBoxZ( 0.105f, 0.23f, 0.0f,  32.0f, 0.23f, 0.040f, 0.048f);
+        drawBoxZ(-0.105f, 0.23f, 0.0f, -32.0f, 0.23f, 0.040f, 0.048f);
+        drawBox(0.0f, 0.18f, 0.0f, 0.09f, 0.055f, 0.055f);
     } else {
-        drawBox(0.0f, 0.18f, 0.0f, 0.32f, 0.036f, 0.044f);
+        drawBox(0.0f, 0.18f, 0.0f, 0.36f, 0.042f, 0.048f);
     }
 
     /* Namlu (sadece kilic eldeyken cizilir) */
     if (drawBlade) {
-        if (isSilver) setMatEm(0.92f, 0.95f, 1.00f, 1.00f, 110.0f, 0.06f, 0.08f, 0.12f);
-        else          setMat(0.75f, 0.78f, 0.83f, 0.90f, 88.0f);
-        drawBox(0.0f, 0.86f, 0.0f, 0.064f, 1.32f, 0.018f);
-        glPushMatrix(); glTranslatef(0, 1.52f, 0); glRotatef(-90.0f, 1,0,0);
-        glScalef(1.0f, 0.28f, 1.0f); glutSolidCone(0.034f, 0.22f, 6, 1); glPopMatrix();
-        setMat(0.45f, 0.48f, 0.54f, 0.70f, 60.0f);
-        drawBox(0.0f, 0.80f, 0.0f, 0.014f, 1.10f, 0.022f);
+        if (isSilver) setMatEm(0.95f, 0.97f, 1.00f, 1.00f, 115.0f, 0.08f, 0.11f, 0.16f);
+        else          setMat(0.80f, 0.83f, 0.88f, 0.92f, 92.0f);
+        drawBox(0.0f, 0.88f, 0.0f, 0.074f, 1.34f, 0.024f);
+        glPushMatrix(); glTranslatef(0, 1.55f, 0); glRotatef(-90.0f, 1,0,0);
+        glScalef(1.0f, 0.34f, 1.0f); glutSolidCone(0.038f, 0.23f, 6, 1); glPopMatrix();
+        setMat(0.48f, 0.52f, 0.58f, 0.72f, 64.0f);
+        drawBox(0.0f, 0.82f, 0.0f, 0.016f, 1.12f, 0.028f);
     }
 }
 
@@ -446,18 +470,21 @@ static void drawGeraltHead(void) {
     setMat(0.56f, 0.25f, 0.22f, 0.12f, 10.0f);
     drawBoxZ(0.068f, 0.305f, 0.166f, -14.0f, 0.015f, 0.135f, 0.012f);
 
-    /* Beyaz sac + omuzlara dokulen yan tutamlar + ense at kuyrugu */
-    setMat(0.88f, 0.90f, 0.93f, 0.28f, 26.0f);
-    drawEllipsoid(0.0f, 0.36f, -0.02f, 0.170f, 0.135f, 0.185f, 14);
-    drawEllipsoid(0.0f, 0.26f, -0.10f, 0.155f, 0.165f, 0.110f, 12);
-    glPushMatrix(); glTranslatef(-0.145f, 0.16f, 0.02f); glRotatef( 8.0f, 0,0,1); drawEllipsoid(0,0,0, 0.042f, 0.185f, 0.058f, 10); glPopMatrix();
-    glPushMatrix(); glTranslatef( 0.145f, 0.16f, 0.02f); glRotatef(-8.0f, 0,0,1); drawEllipsoid(0,0,0, 0.042f, 0.185f, 0.058f, 10); glPopMatrix();
-    setMat(0.22f, 0.14f, 0.09f, 0.2f, 16.0f); drawSphere(0.0f, 0.27f, -0.19f, 0.044f, 8);
-    setMat(0.86f, 0.88f, 0.92f, 0.28f, 24.0f);
+    /* Beyaz sac + omuzlara dokulen yan tutamlar + iki parcali dogal at kuyrugu */
+    setMat(0.90f, 0.92f, 0.95f, 0.30f, 26.0f);
+    drawEllipsoid(0.0f, 0.36f, -0.02f, 0.178f, 0.140f, 0.190f, 14);
+    drawEllipsoid(0.0f, 0.25f, -0.10f, 0.162f, 0.165f, 0.120f, 12);
+    glPushMatrix(); glTranslatef(-0.152f, 0.15f, 0.02f); glRotatef( 10.0f, 0,0,1); drawEllipsoid(0,0,0, 0.048f, 0.195f, 0.064f, 10); glPopMatrix();
+    glPushMatrix(); glTranslatef( 0.152f, 0.15f, 0.02f); glRotatef(-10.0f, 0,0,1); drawEllipsoid(0,0,0, 0.048f, 0.195f, 0.064f, 10); glPopMatrix();
+    setMat(0.32f, 0.20f, 0.12f, 0.22f, 16.0f); drawSphere(0.0f, 0.27f, -0.19f, 0.046f, 8);
+    setMat(0.88f, 0.90f, 0.94f, 0.28f, 24.0f);
     glPushMatrix();
     glTranslatef(0.0f, 0.26f, -0.20f);
-    glRotatef(18.0f + 5.0f * sinf(g.walkPhase) * g.walkBlend, 1,0,0);
-    drawDownCyl(0.0f, 0.045f, 0.020f, 0.34f, 10);
+    glRotatef(34.0f + 5.0f * sinf(g.walkPhase) * g.walkBlend, 1,0,0);
+    drawEllipsoid(0.0f, -0.09f, 0.0f, 0.056f, 0.115f, 0.048f, 10);
+    glTranslatef(0.0f, -0.17f, 0.0f);
+    glRotatef(-20.0f + 4.0f * cosf(g.walkPhase) * g.walkBlend, 1,0,0);
+    drawEllipsoid(0.0f, -0.09f, 0.0f, 0.040f, 0.120f, 0.036f, 10);
     glPopMatrix();
     glPopMatrix();
 }
@@ -466,14 +493,15 @@ static void drawBackScabbard(float x, float y, float z, float ang, int isSilver)
     glPushMatrix();
     glTranslatef(x, y, z);
     glRotatef(ang, 0.0f, 0.0f, 1.0f);
-    if (isSilver) setMat(0.14f, 0.14f, 0.17f, 0.25f, 20.0f);
-    else          setMat(0.30f, 0.19f, 0.11f, 0.22f, 18.0f);
-    drawBox(0.0f, -0.14f, 0.0f, 0.088f, isSilver ? 1.38f : 1.34f, 0.044f);
-    setMat(0.70f, 0.72f, 0.76f, 0.82f, 68.0f);
-    drawBox(0.0f,  0.53f, 0.0f, 0.098f, 0.06f, 0.052f);
-    drawBox(0.0f, -0.81f, 0.0f, 0.072f, 0.09f, 0.048f);
+    if (isSilver) setMat(0.24f, 0.25f, 0.30f, 0.34f, 28.0f);
+    else          setMat(0.46f, 0.28f, 0.16f, 0.26f, 20.0f);
+    drawBox(0.0f, -0.14f, 0.0f, 0.090f, isSilver ? 1.38f : 1.34f, 0.046f);
+    setMat(0.82f, 0.84f, 0.88f, 0.88f, 76.0f);
+    drawBox(0.0f,  0.53f, 0.0f, 0.104f, 0.065f, 0.056f);
+    drawBox(0.0f,  0.10f, 0.0f, 0.096f, 0.045f, 0.052f);
+    drawBox(0.0f, -0.81f, 0.0f, 0.074f, 0.095f, 0.050f);
     if (g.activeSword != (isSilver ? 2 : 1)) {
-        glPushMatrix(); glTranslatef(0.0f, 0.73f, 0.0f); glRotatef(180.0f, 0,0,1);
+        glPushMatrix(); glTranslatef(0.0f, 0.74f, 0.0f); glRotatef(180.0f, 0,0,1);
         drawWitcherSword(isSilver, 0); glPopMatrix();
     }
     glPopMatrix();
@@ -481,44 +509,46 @@ static void drawBackScabbard(float x, float y, float z, float ang, int isSilver)
 
 static void drawGeraltTorsoAndGear(void) {
     float medPulse = (g.medallionAlert || g.igniTimer > 0.01f || g.quenActive)
-                     ? (0.55f + 0.45f * sinf(g.animTime * 20.0f)) : 0.25f;
+                     ? (0.65f + 0.35f * sinf(g.animTime * 20.0f)) : 0.45f;
     float medJitter = g.medallionAlert ? 0.012f * sinf(g.animTime * 42.0f) : 0.0f;
 
     /* Alt karin zincir zirh + deri yan paneller + ust gogus + omuz zincir pelerini */
-    setMat(0.24f, 0.25f, 0.29f, 0.58f, 44.0f); drawBox(0.0f, 1.56f, 0.0f, 0.28f, 0.36f, 0.29f);
-    setMat(0.25f, 0.20f, 0.16f, 0.20f, 16.0f);
-    drawBox(-0.20f, 1.56f, 0.0f, 0.14f, 0.35f, 0.28f);
-    drawBox( 0.20f, 1.56f, 0.0f, 0.14f, 0.35f, 0.28f);
-    setMat(0.13f, 0.15f, 0.18f, 0.28f, 24.0f); drawBox(0.0f, 1.92f, 0.01f, 0.64f, 0.42f, 0.33f);
-    setMat(0.28f, 0.30f, 0.34f, 0.68f, 52.0f); drawBox(0.0f, 2.09f, 0.0f, 0.78f, 0.14f, 0.36f);
+    setMat(0.42f, 0.45f, 0.50f, 0.74f, 56.0f); drawBox(0.0f, 1.56f, 0.0f, 0.29f, 0.36f, 0.29f);
+    setMat(0.40f, 0.29f, 0.21f, 0.24f, 18.0f);
+    drawBox(-0.20f, 1.56f, 0.0f, 0.15f, 0.35f, 0.28f);
+    drawBox( 0.20f, 1.56f, 0.0f, 0.15f, 0.35f, 0.28f);
+    setMat(0.24f, 0.27f, 0.33f, 0.38f, 30.0f); drawBox(0.0f, 1.92f, 0.01f, 0.68f, 0.42f, 0.34f);
+    setMat(0.46f, 0.50f, 0.56f, 0.80f, 64.0f); drawBox(0.0f, 2.09f, 0.0f, 0.82f, 0.15f, 0.37f);
+    /* Yaka zirhi (gorget) — boyun-omuz gecisini birlestirir */
+    setMat(0.32f, 0.22f, 0.15f, 0.28f, 22.0f); drawVertCyl(0.0f, 2.11f, 0.01f, 0.165f, 0.145f, 0.11f, 12);
 
     /* Capraz kahverengi deri kayislar, omuz biyeleri ve metal halka */
-    setMat(0.32f, 0.20f, 0.13f, 0.22f, 18.0f);
-    drawBox(-0.34f, 2.02f, 0.01f, 0.16f, 0.05f, 0.37f);
-    drawBox( 0.34f, 2.02f, 0.01f, 0.16f, 0.05f, 0.37f);
-    drawBoxZ(0.0f, 1.88f,  0.175f,  34.0f, 0.68f, 0.062f, 0.028f);
-    drawBoxZ(0.0f, 1.88f,  0.182f, -34.0f, 0.68f, 0.062f, 0.028f);
-    drawBoxZ(0.0f, 1.88f, -0.172f,  34.0f, 0.68f, 0.062f, 0.028f);
-    setMat(0.70f, 0.72f, 0.76f, 0.85f, 70.0f); drawSphere(-0.10f, 1.91f, 0.192f, 0.036f, 10);
+    setMat(0.50f, 0.31f, 0.18f, 0.28f, 22.0f);
+    drawBox(-0.36f, 2.02f, 0.01f, 0.17f, 0.055f, 0.38f);
+    drawBox( 0.36f, 2.02f, 0.01f, 0.17f, 0.055f, 0.38f);
+    drawBoxZ(0.0f, 1.88f,  0.180f,  34.0f, 0.70f, 0.066f, 0.032f);
+    drawBoxZ(0.0f, 1.88f,  0.188f, -34.0f, 0.70f, 0.066f, 0.032f);
+    drawBoxZ(0.0f, 1.88f, -0.178f,  34.0f, 0.70f, 0.066f, 0.032f);
+    setMat(0.84f, 0.86f, 0.90f, 0.90f, 78.0f); drawSphere(-0.11f, 1.91f, 0.198f, 0.038f, 10);
 
-    /* Kurt Okulu Madalyonu (gumus zincir + kurt basi + kirmizi emissive gozler) */
-    setMat(0.76f, 0.78f, 0.82f, 0.90f, 80.0f);
-    drawBoxZ(-0.07f, 2.05f, 0.184f,  34.0f, 0.012f, 0.22f, 0.012f);
-    drawBoxZ( 0.07f, 2.05f, 0.184f, -34.0f, 0.012f, 0.22f, 0.012f);
+    /* Kurt Okulu Madalyonu (parlak gumus zincir + kurt basi + kirmizi emissive gozler) */
+    setMat(0.88f, 0.90f, 0.95f, 0.95f, 90.0f);
+    drawBoxZ(-0.07f, 2.05f, 0.190f,  34.0f, 0.014f, 0.22f, 0.014f);
+    drawBoxZ( 0.07f, 2.05f, 0.190f, -34.0f, 0.014f, 0.22f, 0.014f);
     glPushMatrix();
-    glTranslatef(medJitter, 1.96f, 0.195f);
-    drawBox(0.0f, 0.0f, 0.0f, 0.092f, 0.092f, 0.036f);
-    glPushMatrix(); glTranslatef(0, -0.02f, 0.018f); glutSolidCone(0.036f, 0.052f, 6, 1); glPopMatrix();
-    drawBox(-0.034f, 0.056f, 0.0f, 0.022f, 0.038f, 0.024f);
-    drawBox( 0.034f, 0.056f, 0.0f, 0.022f, 0.038f, 0.024f);
-    setMatEm(1.0f, 0.12f, 0.10f, 0.8f, 60.0f, 0.95f * medPulse, 0.08f * medPulse, 0.05f);
-    drawSphere(-0.020f, 0.014f, 0.022f, 0.011f, 6);
-    drawSphere( 0.020f, 0.014f, 0.022f, 0.011f, 6);
+    glTranslatef(medJitter, 1.96f, 0.202f);
+    drawBox(0.0f, 0.0f, 0.0f, 0.098f, 0.098f, 0.038f);
+    glPushMatrix(); glTranslatef(0, -0.02f, 0.020f); glutSolidCone(0.038f, 0.054f, 6, 1); glPopMatrix();
+    drawBox(-0.036f, 0.058f, 0.0f, 0.024f, 0.040f, 0.026f);
+    drawBox( 0.036f, 0.058f, 0.0f, 0.024f, 0.040f, 0.026f);
+    setMatEm(1.0f, 0.14f, 0.10f, 0.8f, 60.0f, 1.00f * medPulse, 0.10f * medPulse, 0.05f);
+    drawSphere(-0.022f, 0.014f, 0.024f, 0.012f, 6);
+    drawSphere( 0.022f, 0.014f, 0.024f, 0.012f, 6);
     glPopMatrix();
 
-    /* Sirtta sag omuz uzerinden paralel uzanan Gumus + Celik kilic kinlari */
-    drawBackScabbard( 0.03f, 1.78f, -0.215f, 32.0f, 1);
-    drawBackScabbard(-0.09f, 1.72f, -0.245f, 35.0f, 0);
+    /* Sirtta sag omuz uzerinden acikca ayrismis iki paralel kilic kini */
+    drawBackScabbard( 0.09f, 1.84f, -0.205f, 29.0f, 1); /* Gumus Kilic (ic/ust) */
+    drawBackScabbard(-0.12f, 1.66f, -0.258f, 39.0f, 0); /* Celik Kilic (dis/yan) */
 }
 
 static void drawGeraltArm(int isRight) {
@@ -540,33 +570,45 @@ static void drawGeraltArm(int isRight) {
     }
 
     glPushMatrix();
-    glTranslatef(side * 0.42f, 2.02f, 0.0f);
+    glTranslatef(side * 0.39f, 2.02f, 0.0f);
     glRotatef(shPitch, 1,0,0); glRotatef(shRoll, 0,0,1);
 
-    /* Omuz + zincir kolluk + kapitone on kol + koyu deri eldiven */
-    setMat(0.28f, 0.30f, 0.34f, 0.65f, 50.0f);
-    drawSphere(0, 0, 0, 0.115f, 12); drawDownCyl(0.0f, 0.095f, 0.082f, 0.33f, 10);
-    setMat(0.32f, 0.20f, 0.13f, 0.22f, 18.0f); drawDownCyl(-0.28f, 0.088f, 0.088f, 0.05f, 10);
+    /* Bosluksuz omuz zirhi (pauldron) + zincir kolluk + kapitone on kol + eldiven */
+    setMat(0.45f, 0.48f, 0.54f, 0.76f, 58.0f);
+    drawEllipsoid(0.0f, 0.02f, 0.0f, 0.145f, 0.125f, 0.155f, 12);
+    drawDownCyl(0.0f, 0.102f, 0.086f, 0.34f, 10);
+    setMat(0.48f, 0.30f, 0.18f, 0.26f, 20.0f); drawDownCyl(-0.28f, 0.094f, 0.094f, 0.05f, 10);
 
     glTranslatef(0.0f, -0.34f, 0.0f);
     glRotatef(-elPitch, 1,0,0);
-    setMat(0.68f, 0.69f, 0.71f, 0.15f, 14.0f);
-    drawSphere(0, 0, 0, 0.080f, 10); drawDownCyl(0.0f, 0.078f, 0.070f, 0.16f, 10);
-    setMat(0.18f, 0.14f, 0.15f, 0.30f, 26.0f); drawDownCyl(-0.14f, 0.078f, 0.064f, 0.22f, 10);
-    setMat(0.35f, 0.20f, 0.12f, 0.22f, 18.0f); drawBox(0.0f, -0.26f, 0.0f, 0.14f, 0.036f, 0.14f);
-    setMat(0.16f, 0.13f, 0.14f, 0.28f, 24.0f); drawSphere(0.0f, -0.37f, 0.01f, 0.068f, 10);
+    setMat(0.76f, 0.78f, 0.80f, 0.20f, 16.0f);
+    drawSphere(0, 0, 0, 0.084f, 10); drawDownCyl(0.0f, 0.082f, 0.072f, 0.16f, 10);
+    setMat(0.28f, 0.21f, 0.18f, 0.34f, 28.0f); drawDownCyl(-0.14f, 0.082f, 0.066f, 0.22f, 10);
+    setMat(0.50f, 0.32f, 0.18f, 0.26f, 22.0f); drawBox(0.0f, -0.26f, 0.0f, 0.146f, 0.038f, 0.146f);
+    setMat(0.24f, 0.19f, 0.18f, 0.32f, 24.0f); drawSphere(0.0f, -0.37f, 0.01f, 0.070f, 10);
 
-    /* Sag elde cekili kilic + savurma isik izi */
+    /* Sag elde cekili kilic + ince soluklasan savurma yayi */
     if (isRight && g.activeSword != 0) {
         glPushMatrix();
         glTranslatef(0.0f, -0.37f, 0.03f); glRotatef(78.0f, 1,0,0);
         drawWitcherSword(g.activeSword == 2, 1);
         if (g.slashTimer > 0.02f) {
+            float a = 0.44f * (g.slashTimer / 0.55f);
+            float cr = (g.activeSword == 2) ? 0.65f : 0.90f;
+            float cg = (g.activeSword == 2) ? 0.85f : 0.92f;
+            int s;
+            glDisable(GL_LIGHTING);
             glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); glDepthMask(GL_FALSE);
-            setMatEmA(0.85f, 0.92f, 1.0f, 0.42f * (g.slashTimer / 0.55f), 0.9f, 80.0f,
-                      g.activeSword == 2 ? 0.55f : 0.70f, 0.72f, 1.0f);
-            drawBox(0.0f, 0.95f, -0.14f, 0.02f, 1.35f, 0.34f);
-            glDepthMask(GL_TRUE); glDisable(GL_BLEND);
+            glBegin(GL_QUAD_STRIP);
+            for (s = 0; s <= 6; ++s) {
+                float u = (float)s / 6.0f;
+                float y = 0.32f + u * 1.38f;
+                float trail = 0.26f * sinf(u * PI);
+                glColor4f(cr, cg, 1.0f, a * (0.35f + 0.65f * u)); glVertex3f(0.0f, y, -0.01f);
+                glColor4f(cr, cg, 1.0f, 0.0f);                    glVertex3f(0.0f, y - 0.10f, -0.02f - trail);
+            }
+            glEnd();
+            glDepthMask(GL_TRUE); glDisable(GL_BLEND); glEnable(GL_LIGHTING);
         }
         glPopMatrix();
     }
@@ -600,13 +642,13 @@ static void drawGeraltLeg(int isRight) {
 
     glPushMatrix();
     glTranslatef(side * 0.17f, 1.28f, 0.0f); glRotatef(hipPitch, 1,0,0);
-    setMat(0.14f, 0.16f, 0.21f, 0.16f, 14.0f); drawDownCyl(0.0f, 0.125f, 0.102f, 0.62f, 12);
+    setMat(0.22f, 0.25f, 0.32f, 0.20f, 18.0f); drawDownCyl(0.0f, 0.125f, 0.102f, 0.62f, 12);
 
     glTranslatef(0.0f, -0.62f, 0.0f); glRotatef(kneePitch, 1,0,0);
     drawSphere(0, 0, 0, 0.100f, 10);
-    setMat(0.22f, 0.20f, 0.19f, 0.42f, 36.0f); drawBox(0.0f, 0.0f, 0.085f, 0.13f, 0.14f, 0.06f);
-    setMat(0.14f, 0.16f, 0.21f, 0.16f, 14.0f); drawDownCyl(0.0f, 0.098f, 0.092f, 0.22f, 10);
-    setMat(0.17f, 0.12f, 0.09f, 0.25f, 22.0f); drawDownCyl(-0.18f, 0.102f, 0.086f, 0.42f, 12);
+    setMat(0.34f, 0.31f, 0.30f, 0.48f, 40.0f); drawBox(0.0f, 0.0f, 0.085f, 0.13f, 0.14f, 0.06f);
+    setMat(0.22f, 0.25f, 0.32f, 0.20f, 18.0f); drawDownCyl(0.0f, 0.098f, 0.092f, 0.22f, 10);
+    setMat(0.28f, 0.20f, 0.14f, 0.28f, 24.0f); drawDownCyl(-0.18f, 0.102f, 0.086f, 0.42f, 12);
     drawBox(0.0f, -0.61f, 0.07f, 0.17f, 0.10f, 0.29f);
     drawSphere(0.0f, -0.61f, 0.20f, 0.062f, 8);
     glPopMatrix();
@@ -633,10 +675,10 @@ static void drawGeralt(void) {
     glRotatef(g.yaw, 0.0f, 1.0f, 0.0f);
 
     /* Kalca + Kemer + Kupa Kancasi (Trophy Hook) */
-    setMat(0.14f, 0.16f, 0.21f, 0.18f, 14.0f); drawBox(0.0f, 1.29f, 0.0f, 0.48f, 0.22f, 0.29f);
-    setMat(0.28f, 0.18f, 0.11f, 0.24f, 20.0f); drawBox(0.0f, 1.38f, 0.0f, 0.54f, 0.10f, 0.33f);
-    setMat(0.70f, 0.72f, 0.76f, 0.88f, 76.0f); drawBox(0.0f, 1.38f, 0.172f, 0.12f, 0.10f, 0.03f);
-    setMat(0.32f, 0.34f, 0.38f, 0.78f, 64.0f);
+    setMat(0.22f, 0.25f, 0.32f, 0.22f, 18.0f); drawBox(0.0f, 1.29f, 0.0f, 0.48f, 0.22f, 0.29f);
+    setMat(0.46f, 0.29f, 0.17f, 0.28f, 22.0f); drawBox(0.0f, 1.38f, 0.0f, 0.55f, 0.10f, 0.34f);
+    setMat(0.84f, 0.86f, 0.90f, 0.92f, 82.0f); drawBox(0.0f, 1.38f, 0.176f, 0.13f, 0.105f, 0.034f);
+    setMat(0.56f, 0.59f, 0.65f, 0.84f, 70.0f);
     drawVertCyl(-0.27f, 1.12f, 0.06f, 0.018f, 0.022f, 0.26f, 8);
     drawBox(-0.32f, 1.12f, 0.06f, 0.11f, 0.026f, 0.028f);
     drawBox(-0.37f, 1.17f, 0.06f, 0.026f, 0.095f, 0.028f);
@@ -764,6 +806,11 @@ static void updateScene(float dt) {
     g.z = clampf(g.z, -12.6f, 13.2f);
     pushOutCircle(FIRE_X, FIRE_Z, 1.75f);
     pushOutCircle(DUMMY_X, DUMMY_Z, 1.05f);
+    {
+        int i;
+        for (i = 0; i < (int)(sizeof(gRocks) / sizeof(gRocks[0])); ++i)
+            pushOutCircle(gRocks[i][0], gRocks[i][1], gRocks[i][2] + 0.38f);
+    }
 
     spd = fabsf(g.speed);
     g.walkBlend += (clampf(spd / 2.2f, 0.0f, 1.0f) - g.walkBlend) * clampf(dt * 8.0f, 0.0f, 1.0f);
