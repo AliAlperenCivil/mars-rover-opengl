@@ -1,4 +1,59 @@
-# Mars Keşif Aracı (Rover) 3B OpenGL Sahnesi
+# Witcher 3: Geralt of Rivia & Kaer Morhen Avlusu — 3B OpenGL Sahnesi
+
+Bu branch (`geralt-witcher`), İleri Bilgisayar Grafikleri dersi için **C / OpenGL (GLUT + GLU)** ile geliştirilmiş, harici dosya bağımlılığı olmayan tek `.c` dosyalık ([geralt_witcher.c](geralt_witcher.c)) etkileşimli 3B **Geralt of Rivia & Kaer Morhen** sahnesini içerir. Önceki Mars Rover sahnesi ([mars_rover.c](mars_rover.c)) karşılaştırma amacıyla korunmuştur.
+
+> **Teslim Notu:** Ders sistemine yalnızca seçtiğiniz tek `.c` dosyasını (ör. **`geralt_witcher.c`**) yüklemeniz yeterlidir.
+
+---
+
+## Geralt Sahnesi — Karşılanan Ödev Özellikleri
+
+- **3B Nesne Modelleme:** Küp (`glutSolidCube`), küre (`glutSolidSphere`), silindir (`gluCylinder` + `gluDisk`), koni (`glutSolidCone`), tel kafes (`glutWireSphere`) ve çizgi (`GL_LINES`) geometrileriyle Kaer Morhen zırhlı Geralt (beyaz at kuyruklu saç, sarı kedi gözleri, sol göz yarası, kırmızı gözlü Kurt madalyonu, kupa kancası, sağ omuzda paralel Çelik ve Gümüş kılıçlar) modellenmiştir.
+- **Bağımsız Parça Animasyonu:**
+  1. 2 eklemli bacaklar (kalça + diz) ve karşıt kol salınımıyla yürüyüş döngüsü
+  2. Sırttaki kınlardan bağımsız çekilip sağ ele geçen Çelik (`Z`) ve Gümüş (`X`) kılıçlar + çapraz savurma (`F`)
+  3. Bağımsız kafa (`Q/E`), gövde (`Y/B`), sağ omuz (`I/K`), sağ dirsek (`U/O`), sol kol (`J/L`) kontrolleri
+  4. Sol elden fışkıran **Igni** ateş konisi (`G`), dönen yarı saydam **Quen** altın kalkanı (`V`), savaş duruşu (`P`) ve titreşen Kurt madalyonu (`T`)
+  5. Kılıçla yakında vurulunca sallanan ahşap talim mankeni ve yükselen köz parçacıkları
+- **Arka Plan Tasarımı:** Taş döşeli Kaer Morhen avlusu, mazgallı kale surları, meşaleli kemerli kapı, gözetleme kulesi, taş çemberli titreşen kamp ateşi, 12 çam ağacı, kayalar, ufukta Mavi Dağlar, 180 yıldız, dolunay ve atmosfer sisi (`GL_FOG`).
+- **Çoklu Aydınlatma (3 Bağımsız OpenGL Işığı):**
+  - `GL_LIGHT0` (`1`): Dolunay / Alacakaranlık güneşi (yönlü ana ışık; `N` ile geçiş)
+  - `GL_LIGHT1` (`2`): Titreşen sıcak turuncu Kamp Ateşi (mesafe zayıflamalı noktasal ışık)
+  - `GL_LIGHT2` (`3`): Geralt'a bağlı dinamik Witcher İşareti / Madalyon ışığı (Igni'de turuncu, Quen'de altın, madalyon uyarısında kırmızı)
+
+### Derleme ve Çalıştırma (`geralt_witcher.c`)
+
+#### Windows (VS Code / PowerShell + MSYS2 UCRT64)
+```powershell
+gcc geralt_witcher.c -o geralt_witcher.exe -Wall -Wextra -lfreeglut -lopengl32 -lglu32 -lm
+.\geralt_witcher.exe
+```
+
+#### Linux (GCC + FreeGLUT)
+```bash
+gcc geralt_witcher.c -o geralt_witcher -Wall -Wextra -lglut -lGL -lGLU -lm
+./geralt_witcher
+```
+
+### Klavye ve Fare Kontrolleri (`geralt_witcher.c`)
+
+| Tuş | İşlev |
+| :--- | :--- |
+| `W` / `S` | İleri / geri yürüyüş |
+| `A` / `D` | Sola / sağa dönüş |
+| `Z` / `X` | **Çelik Kılıç** / **Gümüş Kılıç** çek veya kınına koy |
+| `F` | Kılıç savurma (slash) animasyonu (talim mankeni yakınında mankeni sallar) |
+| `G` / `V` | **Igni** alev işareti / **Quen** altın kalkan aç-kapa |
+| `Q` / `E` · `Y` / `B` | Kafa çevirme · gövde döndürme |
+| `I` / `K` · `U` / `O` · `J` / `L` | Sağ omuz · sağ dirsek · sol kol bağımsız kontrol |
+| `P` / `T` | Savaş duruşu · Kurt madalyonu titreşim/parlama |
+| `1` / `2` / `3` · `N` | Işık anahtarları (`1`: Ay, `2`: Kamp Ateşi, `3`: İşaret) · Gece/Alacakaranlık |
+| `C` · `Oklar` / `Fare` · `+`/`-` | 3 kamera modu (`ORBIT`/`PORTRAIT`/`COURTYARD`) · Orbit · Zoom |
+| `Space` · `H` · `R` · `ESC` | Otomatik demo · HUD aç/kapa · Sıfırla · Çıkış |
+
+---
+
+# Mars Keşif Aracı (Rover) 3B OpenGL Sahnesi (Korunan Alternatif)
 
 İleri Bilgisayar Grafikleri dersi için **C / OpenGL (GLUT + GLU)** ile geliştirilmiş, harici dosya bağımlılığı olmayan tek `.c` dosyalık ([mars_rover.c](mars_rover.c)) etkileşimli 3B Mars Keşif Aracı ve Kızıl Gezegen Üssü sahnesi.
 
